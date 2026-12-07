@@ -2,27 +2,29 @@ public class Main {
 
     public static void main(String[] args) {
 
-        // Load documents from files
+        // Step 1: Load documents from files
         DocumentLinkedList documents = DocumentLoader.loadDocuments();
 
-        // Start traversing the linked list
-        Node current = documents.head;
+        System.out.println("===== Documents Loaded =====");
+        System.out.println("Number of Documents: "
+                + documents.getSize());
 
-        while (current != null) {
+        // Step 2: Display loaded documents
+        documents.traverse();
 
-            Document doc = current.data;
+        // Step 3: Create Inverted Index
+        InvertedIndex index = new InvertedIndex();
 
-            System.out.println("\nDocument: " + doc.title);
+        // Step 4: Build the index
+        index.buildIndex(documents);
 
-            // Process document content
-            String[] words = TextProcessor.processText(doc.content);
+        // Step 5: Display the Inverted Index
+        System.out.println("\n===== Inverted Index =====");
+        index.display();
 
-            // Print processed words
-            for (int i = 0; i < words.length; i++) {
-                System.out.println(words[i]);
-            }
+        // Step 6: Search for a word
+        System.out.println("\n===== Search =====");
 
-            current = current.next;
-        }
+        index.searchWord("java");
     }
 }

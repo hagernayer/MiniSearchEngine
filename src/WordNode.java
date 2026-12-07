@@ -1,12 +1,12 @@
 public class WordNode {
 
     String word;
-    PostingNode head;
+    PostingList postingList;
     WordNode next;
 
     public WordNode(String word) {
         this.word = word;
-        this.head = null;
+        this.postingList = new PostingList();
         this.next = null;
     }
 }

@@ -8,12 +8,12 @@ public class WordLinkedList {
         this.size = 0;
     }
 
-    // Check if list is empty
+    // isEmpty
     public boolean isEmpty() {
         return head == null;
     }
 
-    // Get number of words
+    // getSize
     public int getSize() {
         return size;
     }
@@ -45,11 +45,9 @@ public class WordLinkedList {
             return existing;
         }
 
-        // Create new WordNode
         WordNode newNode = new WordNode(word);
 
-        // If list is empty
-        if (head == null) {
+        if (isEmpty()) {
             head = newNode;
         } else {
 
@@ -81,21 +79,7 @@ public class WordLinkedList {
 
             System.out.println("\nWord: " + current.word);
 
-            if (current.head == null) {
-                System.out.println("No documents found");
-            } else {
-
-                PostingNode posting = current.head;
-
-                while (posting != null) {
-
-                    System.out.println(
-                            "Document ID: " + posting.documentId +
-                                    ", Frequency: " + posting.frequency);
-
-                    posting = posting.next;
-                }
-            }
+            current.postingList.display();
 
             current = current.next;
         }
