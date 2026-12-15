@@ -1,87 +1,74 @@
+// One "chain" (bucket) of the hash table: words that share the same bucket.
 public class WordLinkedList {
 
-    WordNode head;
-    int size;
+    private WordNode head;
+    private int size;
 
     public WordLinkedList() {
         this.head = null;
         this.size = 0;
     }
 
-    // isEmpty
     public boolean isEmpty() {
         return head == null;
     }
 
-    // getSize
     public int getSize() {
         return size;
     }
 
-    // Search for a word
+    public WordNode getHead() {
+        return head;
+    }
+
+    // Search for a word inside this chain
     public WordNode search(String word) {
 
         WordNode current = head;
 
         while (current != null) {
 
-            if (current.word.equals(word)) {
+            if (current.getWord().equals(word)) {
                 return current;
             }
 
-            current = current.next;
+            current = current.getNext();
         }
 
         return null;
     }
 
-    // Add a new word
-    public WordNode add(String word) {
-
-        // Check if word already exists
-        WordNode existing = search(word);
-
-        if (existing != null) {
-            return existing;
-        }
-
-        WordNode newNode = new WordNode(word);
-
-        if (isEmpty()) {
-            head = newNode;
-        } else {
-
-            WordNode current = head;
-
-            while (current.next != null) {
-                current = current.next;
-            }
-
-            current.next = newNode;
-        }
-
+    // Insert at the front of the chain (O(1))
+    public void addFirst(WordNode node) {
+        node.setNext(head);
+        head = node;
         size++;
-
-        return newNode;
     }
 
-    // Display all words and their posting lists
-    public void display() {
+    // Remove words that have empty posting lists. Returns how many were removed.
+    public int removeEmptyWords() {
 
-        if (isEmpty()) {
-            System.out.println("Word list is empty");
-            return;
+        int removed = 0;
+
+        while (head != null && head.getPostingList().isEmpty()) {
+            head = head.getNext();
+            size--;
+            removed++;
         }
 
         WordNode current = head;
 
-        while (current != null) {
+        while (current != null && current.getNext() != null) {
 
-            System.out.println("\nWord: " + current.word);
-
-            current.postingList.display();
-
-            current = current.next;
+            if (current.getNext().getPostingList().isEmpty()) {
+                current.setNext(current.getNext().getNext());
+                size--;
+                removed++;
+            } else {
+                current = current.getNext();
+            }
         }
+
+        return removed;
     }
 }

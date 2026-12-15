@@ -1,9 +1,22 @@
 public class Node {
-    Document data;
-    Node next;
 
-    Node (Document data){
-        this.data= data;
+    private final Document data;
+    private Node next;
+
+    public Node(Document data) {
+        this.data = data;
+        this.next = null;
     }
 
+    public Document getData() {
+        return data;
+    }
+
+    public Node getNext() {
+        return next;
+    }
+
+    public void setNext(Node next) {
+        this.next = next;
+    }
 }

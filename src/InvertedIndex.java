@@ -1,87 +1,52 @@
+// Maps word -> posting list (document id + frequency) using a hash table.
 public class InvertedIndex {
 
-    WordLinkedList words;
+    private final WordHashTable table;
 
     public InvertedIndex() {
-        this.words = new WordLinkedList();
+        this.table = new WordHashTable();
     }
 
-    // Add word
     public void addWord(String word, int documentId, int frequency) {
-
-        WordNode result = words.search(word);
-
-        if (result == null) {
-            result = words.add(word);
-        }
-
-        result.postingList.add(documentId, frequency);
+        table.getOrCreate(word).getPostingList().add(documentId, frequency);
     }
 
-    // Build Inverted Index
+    // Build the index from all documents (call once)
     public void buildIndex(DocumentLinkedList documents) {
 
-        Node current = documents.head;
+        Node current = documents.getHead();
 
         while (current != null) {
-
-            Document doc = current.data;
-
-            String[] tokens = TextProcessor.processText(doc.content);
-
-            for (int i = 0; i < tokens.length; i++) {
-
-                if (tokens[i].isEmpty()) {
-                    continue;
-                }
-
-                boolean alreadyCounted = false;
-
-                // Check if word appeared before
-                for (int k = 0; k < i; k++) {
-
-                    if (tokens[i].equals(tokens[k])) {
-                        alreadyCounted = true;
-                        break;
-                    }
-                }
-
-                if (!alreadyCounted) {
-
-                    int frequency = 0;
-
-                    // Count word frequency
-                    for (int j = 0; j < tokens.length; j++) {
-
-                        if (tokens[i].equals(tokens[j])) {
-                            frequency++;
-                        }
-                    }
-
-                    addWord(tokens[i], doc.id, frequency);
-                }
-            }
-
-            current = current.next;
+            indexDocument(current.getData());
+            current = current.getNext();
         }
     }
 
-    // Search for a word
-    public void searchWord(String word) {
+    // Index ONE document completely (used by buildIndex and when adding a document).
+    // Each document must be indexed in one go, only once.
+    public void indexDocument(Document doc) {
 
-        WordNode result = words.search(word.toLowerCase());
+        String[] tokens = TextProcessor.processText(doc.getContent());
 
-        if (result == null) {
-            System.out.println("Word not found");
-            return;
+        // Every occurrence adds 1, the posting list accumulates the count
+        for (String token : tokens) {
+            addWord(token, doc.getId(), 1);
         }
-
-        System.out.println("Word: " + word);
-        result.postingList.display();
     }
 
-    // Display entire index
-    public void display() {
-        words.display();
+    // O(1) average lookup. Returns null if the word is not indexed.
+    public PostingList getPostings(String word) {
+
+        WordNode node = table.get(word);
+
+        return node == null ? null : node.getPostingList();
+    }
+
+    public void removeDocument(int documentId) {
+        table.removeDocument(documentId);
+    }
+
+    public int getWordCount() {
+        return table.getSize();
     }
 }

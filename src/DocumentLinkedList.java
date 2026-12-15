@@ -1,127 +1,116 @@
 public class DocumentLinkedList {
 
-    Node head;
-    int size;
+    private Node head;
+    private Node tail;   // keeping the tail makes append O(1)
+    private int size;
 
     public DocumentLinkedList() {
         this.head = null;
+        this.tail = null;
         this.size = 0;
     }
 
-    // isEmpty
     public boolean isEmpty() {
         return head == null;
     }
 
-    // Append a document
-    public void append(Document data) {
+    public int getSize() {
+        return size;
+    }
 
-        Node newNode = new Node(data);
+    public Node getHead() {
+        return head;
+    }
+
+    // Append a document at the end
+    public void append(Document document) {
+
+        Node newNode = new Node(document);
 
         if (head == null) {
             head = newNode;
+            tail = newNode;
         } else {
-
-            Node current = head;
-
-            while (current.next != null) {
-                current = current.next;
-            }
-
-            current.next = newNode;
+            tail.setNext(newNode);
+            tail = newNode;
         }
 
         size++;
     }
 
-    // Traverse 
-    public void traverse() {
-
-        if (head == null) {
-            System.out.println("List is empty");
-            return;
-        }
+    // Find a document by its id (null if not found)
+    public Document searchById(int id) {
 
         Node current = head;
 
         while (current != null) {
 
-            System.out.println("ID: " + current.data.id);
-            System.out.println("Title: " + current.data.title);
-            System.out.println("Content: " + current.data.content);
-
-            current = current.next;
-        }
-    }
-
-    // Get size
-    public int getSize() {
-        return size;
-    }
-
-    // Delete first element
-    public void deleteFirst() {
-
-        if (head == null) {
-            System.out.println("List is empty");
-            return;
-        }
-
-        head = head.next;
-        size--;
-    }
-
-    // Delete last element
-    public void deleteLast() {
-
-        if (head == null) {
-            System.out.println("List is empty");
-            return;
-        }
-
-        if (head.next == null) {
-            head = null;
-            size--;
-            return;
-        }
-
-        Node current = head;
-
-        while (current.next.next != null) {
-            current = current.next;
-        }
-
-        current.next = null;
-        size--;
-    }
-
-    // Delete by ID
-    public void deleteById(int id) {
-
-        if (head == null) {
-            System.out.println("List is empty");
-            return;
-        }
-
-        if (head.data.id == id) {
-            head = head.next;
-            size--;
-            return;
-        }
-
-        Node current = head;
-
-        while (current.next != null) {
-
-            if (current.next.data.id == id) {
-                current.next = current.next.next;
-                size--;
-                return;
+            if (current.getData().getId() == id) {
+                return current.getData();
             }
 
-            current = current.next;
+            current = current.getNext();
         }
 
-        System.out.println("Document ID not found");
+        return null;
+    }
+
+    // Find a document by its title/file name, ignoring case (null if not found)
+    public Document searchByTitle(String title) {
+
+        Node current = head;
+
+        while (current != null) {
+
+            if (current.getData().getTitle().equalsIgnoreCase(title)) {
+                return current.getData();
+            }
+
+            current = current.getNext();
+        }
+
+        return null;
+    }
+
+    // Delete a document by its id
+    public boolean deleteById(int id) {
+
+        if (head == null) {
+            return false;
+        }
+
+        // The first node contains the document
+        if (head.getData().getId() == id) {
+            head = head.getNext();
+
+            if (head == null) {
+                tail = null;
+            }
+
+            size--;
+            return true;
+        }
+
+        Node current = head;
+
+        while (current.getNext() != null) {
+
+            if (current.getNext().getData().getId() == id) {
+
+                Node removed = current.getNext();
+                current.setNext(removed.getNext());
+
+                if (removed == tail) {
+                    tail = current;
+                }
+
+                size--;
+                return true;
+            }
+
+            current = current.getNext();
+        }
+
+        return false;
     }
 }

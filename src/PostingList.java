@@ -1,105 +1,107 @@
-
+// A dynamic posting list: for one word, which documents contain it and how many times.
 public class PostingList {
 
-    PostingNode head;
-    int size;
+    private PostingNode head;
+    private PostingNode tail;
+    private int size;
 
     public PostingList() {
         this.head = null;
+        this.tail = null;
         this.size = 0;
     }
 
-    // isEmpty
     public boolean isEmpty() {
         return head == null;
     }
 
-    // add
+    public int getSize() {
+        return size;
+    }
+
+    public PostingNode getHead() {
+        return head;
+    }
+
+    // Add one occurrence group of a word in a document.
+    // Documents are indexed one at a time, so if this document already
+    // has a posting, it is always the last node in the list.
     public void add(int documentId, int frequency) {
 
-        PostingNode current = head;
-
-        while (current != null) {
-
-            if (current.documentId == documentId) {
-                current.frequency += frequency;
-                return;
-            }
-
-            current = current.next;
+        if (tail != null && tail.getDocumentId() == documentId) {
+            tail.addFrequency(frequency);
+            return;
         }
 
         PostingNode newNode = new PostingNode(documentId, frequency);
 
         if (head == null) {
             head = newNode;
+            tail = newNode;
         } else {
-
-            PostingNode posting = head;
-
-            while (posting.next != null) {
-                posting = posting.next;
-            }
-
-            posting.next = newNode;
+            tail.setNext(newNode);
+            tail = newNode;
         }
 
         size++;
     }
 
-    // display
-    public void display() {
-
-        if (isEmpty()) {
-            System.out.println("List is empty");
-            return;
-        }
-
-        PostingNode current = head;
-
-        while (current != null) {
-
-            System.out.print("Document ID: " + current.documentId);
-            System.out.println(", Frequency: " + current.frequency);
-
-            current = current.next;
-        }
-    }
-
-    // getSize
-    public int getSize() {
-        return size;
-    }
-
-    // getFrequency
     public int getFrequency(int documentId) {
 
         PostingNode current = head;
 
         while (current != null) {
 
-            if (current.documentId == documentId) {
-                return current.frequency;
+            if (current.getDocumentId() == documentId) {
+                return current.getFrequency();
             }
 
-            current = current.next;
+            current = current.getNext();
         }
 
         return 0;
     }
 
-    // search
     public boolean search(int documentId) {
+        return getFrequency(documentId) > 0;
+    }
+
+    // Remove a document from this posting list
+    public boolean deleteByDocumentId(int documentId) {
+
+        if (head == null) {
+            return false;
+        }
+
+        if (head.getDocumentId() == documentId) {
+            head = head.getNext();
+
+            if (head == null) {
+                tail = null;
+            }
+
+            size--;
+            return true;
+        }
 
         PostingNode current = head;
 
-        while (current != null) {
+        while (current.getNext() != null) {
 
-            if (current.documentId == documentId) {
+            if (current.getNext().getDocumentId() == documentId) {
+
+                PostingNode removed = current.getNext();
+                current.setNext(removed.getNext());
+
+                if (removed == tail) {
+                    tail = current;
+                }
+
+                size--;
                 return true;
             }
 
-            current = current.next;
+            current = current.getNext();
         }
 
         return false;
