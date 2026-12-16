@@ -283,45 +283,6 @@ public class SearchEngine {
         return doc;
     }
 
-    // Delete the word at a position (1 = first word) inside one document.
-    // The .txt file is rewritten and the document is re-indexed, so searches
-    // immediately stop finding the removed word. Returns the removed word.
-    // Throws IllegalArgumentException with a message the user can read if it fails.
-    public String deleteWordAt(int documentId, int position) {
-
-        Document doc = documents.searchById(documentId);
-
-        if (doc == null) {
-            throw new IllegalArgumentException("Document Not Found!");
-        }
-
-        String content = doc.getContent();
-        int total = TextProcessor.countWords(content);
-
-        if (total == 0) {
-            throw new IllegalArgumentException("This document has no words.");
-        }
-
-        if (position < 1 || position > total) {
-            throw new IllegalArgumentException(
-                    "Position must be between 1 and " + total + ".");
-        }
-
-        String removed = TextProcessor.wordAt(content, position);
-        String newContent = TextProcessor.removeWordAt(content, position);
-
-        // Write the file first: if that fails, nothing in memory has changed
-        if (!storage.saveDocumentContent(doc.getTitle(), newContent)) {
-            throw new IllegalArgumentException("Could not write the file '" + doc.getTitle() + "'.");
-        }
-
-        doc.setContent(newContent);
-        index.removeDocument(documentId);
-        index.indexDocument(doc);
-
-        return removed;
-    }
-
     // ---------- Saving ----------
 
     // Save everything at the end of the program

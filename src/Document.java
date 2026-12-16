@@ -2,7 +2,7 @@ public class Document {
 
     private final int id;
     private final String title;
-    private String content;   // changes when a word is deleted
+    private final String content;
 
     public Document(int id, String title, String content) {
         this.id = id;
@@ -20,9 +20,5 @@ public class Document {
 
     public String getContent() {
         return content;
-    }
-
-    public void setContent(String content) {
-        this.content = content;
     }
 }

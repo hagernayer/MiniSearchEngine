@@ -12,6 +12,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
@@ -311,7 +312,7 @@ public class SearchGUI extends JFrame {
         buttons.add(viewDocumentButton);
         buttons.add(deleteDocumentButton);
 
-        JLabel hint = new JLabel("Double-click to open. Delete a word inside the document.");
+        JLabel hint = new JLabel("Double-click a document to read it.");
         hint.setForeground(Color.GRAY);
 
         JPanel bottom = new JPanel(new BorderLayout(0, 6));
@@ -345,7 +346,7 @@ public class SearchGUI extends JFrame {
 
         addDocumentButton.addActionListener(e -> doAddDocument());
         deleteDocumentButton.setToolTipText("Remove the whole document from the search engine");
-        viewDocumentButton.setToolTipText("Open the document (you can delete a word inside it)");
+        viewDocumentButton.setToolTipText("Read the document");
         deleteDocumentButton.addActionListener(e -> doDeleteDocument());
 
         // Double-click a document -> open it
@@ -639,19 +640,25 @@ public class SearchGUI extends JFrame {
                 + "   |   Indexed words: " + engine.getWordCount());
     }
 
-    // Open the document window (it can delete a word at a position)
+    // Show the full text of a document in a small window
     private void showDocument(int id) {
 
-        if (engine.getDocument(id) == null) {
+        Document doc = engine.getDocument(id);
+
+        if (doc == null) {
             showError("This document no longer exists.");
             return;
         }
 
-        new DocumentDialog(this, engine, id, () -> {
-            refreshCurrentResults();   // the removed word must disappear from the results
-            refreshAll();
-            setStatus("Document changed. The index was updated.");
-        }).setVisible(true);
+        JTextArea text = new JTextArea(doc.getContent(), 18, 56);
+        text.setEditable(false);
+        text.setLineWrap(true);
+        text.setWrapStyleWord(true);
+        text.setCaretPosition(0);
+
+        JOptionPane.showMessageDialog(this, new JScrollPane(text),
+                doc.getTitle() + "  (Document ID: " + doc.getId() + ")",
+                JOptionPane.PLAIN_MESSAGE);
     }
 
     private void setStatus(String message) {

@@ -142,19 +142,6 @@ public class Storage {
         return doc;
     }
 
-    // Write the new text of a document back to its .txt file.
-    // Returns false if the file could not be written.
-    public boolean saveDocumentContent(String title, String content) {
-
-        try {
-            Files.writeString(new File(documentsFolder, title).toPath(), content);
-            return true;
-        } catch (IOException e) {
-            System.out.println("Could not write " + title + ": " + e.getMessage());
-            return false;
-        }
-    }
-
     public void markDeleted(String title) {
         deletedTitles.add(title);
     }

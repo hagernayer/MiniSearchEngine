@@ -181,35 +181,6 @@ public class Main {
                     break;
                 }
 
-                case 12: {  // Delete a word at a position
-                    System.out.print("Enter Document ID: ");
-
-                    try {
-                        int id = Integer.parseInt(readLine(input).trim());
-                        Document doc = engine.getDocument(id);
-
-                        if (doc == null) {
-                            System.out.println("Document Not Found!");
-                            break;
-                        }
-
-                        printNumberedWords(doc);
-
-                        System.out.print("Enter the word position to delete: ");
-                        int position = Integer.parseInt(readLine(input).trim());
-
-                        String removed = engine.deleteWordAt(id, position);
-                        System.out.println("Deleted \"" + removed + "\" (position " + position
-                                + ") from " + doc.getTitle());
-
-                    } catch (NumberFormatException e) {
-                        System.out.println("Please enter a valid number!");
-                    } catch (IllegalArgumentException e) {
-                        System.out.println(e.getMessage());
-                    }
-                    break;
-                }
-
                 case 0:
                     running = false;
                     break;
@@ -239,34 +210,8 @@ public class Main {
         System.out.println("9. Execute All Queries");
         System.out.println("10. Delete Document");
         System.out.println("11. Add Document");
-        System.out.println("12. Delete Word at Position");
         System.out.println("0. Exit (saves data)");
         System.out.print("\nEnter your choice: ");
-    }
-
-    // Print the words of a document with their positions: 1:Java 2:is 3:a ...
-    private static void printNumberedWords(Document doc) {
-
-        String content = doc.getContent();
-        int[][] ranges = TextProcessor.wordRanges(content);
-
-        System.out.println("\n===== " + doc.getTitle() + " (" + ranges.length + " words) =====");
-
-        StringBuilder line = new StringBuilder();
-
-        for (int i = 0; i < ranges.length; i++) {
-            line.append(i + 1).append(':')
-                .append(content, ranges[i][0], ranges[i][1]).append("  ");
-
-            if ((i + 1) % 6 == 0) {
-                System.out.println(line);
-                line.setLength(0);
-            }
-        }
-
-        if (line.length() > 0) {
-            System.out.println(line);
-        }
     }
 
     private static String readLine(Scanner input) {
